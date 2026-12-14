@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="ta"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engine Oil - Purchase Sales Ledger</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#fff8ec;color:#3a2410}
+header{background:#7a3f00;color:#fff;padding:14px;text-align:center}
+.hero{position:relative}.hero img{width:100%;height:220px;object-fit:cover;display:block}.hero .t{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.6);color:#fff;padding:10px}
+.card{background:#fff;border:1px solid #e8c88a;border-radius:14px;padding:14px;margin:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+button{background:#8a4a00;color:#fff;border:0;padding:12px 16px;border-radius:10px;font-size:16px;width:100%;margin-top:8px;cursor:pointer}
+button.sec{background:#fff;color:#8a4a00;border:1px solid #8a4a00}input,select{width:100%;padding:11px;border:1px solid #d9b77a;border-radius:10px;margin:5px 0;font-size:15px}
+label{font-weight:700;font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}.menu button{height:90px;font-size:17px}
+table{width:100%;border-collapse:collapse;font-size:13px;display:block;overflow-x:auto}th,td{border:1px solid #e8c88a;padding:7px;white-space:nowrap;text-align:left}th{background:#ffe8b8}
+.chip{display:inline-block;background:#ffe8b8;padding:6px 10px;border-radius:20px;margin:3px;cursor:pointer;font-size:13px}
+.hidden{display:none}.flex{display:flex;gap:8px}.flex>*{flex:1}.sum{background:#e6f7e6;padding:10px;border-radius:10px;text-align:center}.red{color:#c00}.green{color:#0a7a00}
+.cal{background:#fff;border:1px solid #ccc;border-radius:12px;padding:10px;margin-top:6px}.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal-grid div{padding:9px;border-radius:8px;cursor:pointer}.cal-grid div.sel{background:#8a4a00;color:#fff}
+.small{font-size:12px;color:#666}
+</style></head><body>
+<header><b>Engine Oil வியாபார கணக்கு</b><div class="small">கொள்வனவு - விற்பனை - செலவு - இலாப நட்டம் | Rs. / LKR</div></header>
+
+<div id="home">
+<div class="hero"><img src="engine-oil.jpg"><div class="t"><b>Engine Oil வியாபார கணக்கு</b><br>Login பண்ணி உள்ளே செல்லுங்கள்</div></div>
+<div class="card"><h3>Login</h3><label>Username</label><input id="u" placeholder="rasan"><label>Password</label><input id="p" type="password" placeholder="100260"><div id="err" class="red"></div><button onclick="login()">LOGIN / உள்ளே செல்க →</button><div class="small">Username: rasan | Password: 100260</div></div>
+</div>
+
+<div id="dash" class="hidden">
+<div class="card"><b>Currency: Sri Lanka Rupees (Rs.)</b> <button class="sec" onclick="logout()">Logout</button>
+<div class="menu"><button onclick="show('purchase')">PURCHASE<br>கொள்வனவு</button><button onclick="show('sales')">SALES<br>விற்பனை</button><button onclick="show('expense')">EXPENSE<br>செலவு</button><button onclick="show('report')">REPORT<br>இலாப நட்டம்</button><button onclick="show('supplier')">SUPPLIER<br>சப்ளையர்</button><button onclick="show('paylist')">SUPPLIER PAY<br>பணம் கொடு</button></div></div>
+<div id="summary" class="card"></div>
+</div>
+
+<div id="purchase" class="hidden"></div>
+<div id="sales" class="hidden"></div>
+<div id="expense" class="hidden"></div>
+<div id="report" class="hidden"></div>
+<div id="supplier" class="hidden"></div>
+<div id="paylist" class="hidden"></div>
+
+<script>
+let DB=JSON.parse(localStorage.getItem('oilDB')||'{"purchase":[],"sales":[],"expense":[],"pay":[],"opening":{}}');
+function save(){localStorage.setItem('oilDB',JSON.stringify(DB));renderSummary();}
+function fmt(n){return 'Rs. '+Number(n||0).toLocaleString('en-LK',{minimumFractionDigits:2});}
+function today(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function disp(iso){if(!iso)return '';let a=iso.split('-');return a[2]+'-'+a[1]+'-'+a[0];}
+function login(){if(document.getElementById('u').value.trim()==='rasan' && document.getElementById('p').value==='100260'){document.getElementById('home').classList.add('hidden');document.getElementById('dash').classList.remove('hidden');renderSummary();}else{document.getElementById('err').innerText='Wrong Username / Password - தவறான Username / Password';}}
+function logout(){document.getElementById('dash').classList.add('hidden');document.getElementById('home').classList.remove('hidden');hideAll();}
+function hideAll(){['purchase','sales','expense','report','supplier','paylist'].forEach(id=>document.getElementById(id).classList.add('hidden'));}
+function show(id){hideAll();document.getElementById(id).classList.remove('hidden');if(id==='purchase')renderLedger('purchase');if(id==='sales')renderLedger('sales');if(id==='expense')renderLedger('expense');if(id==='report')renderReport();if(id==='supplier')renderSupplier();if(id==='paylist')renderPay();}
+function back(){hideAll();}
+function renderSummary(){let P=DB.purchase.reduce((s,x)=>s+ +x.total,0),S=DB.sales.reduce((s,x)=>s+ +x.total,0),E=DB.expense.reduce((s,x)=>s+ +x.amount,0);let profit=S-P-E;document.getElementById('summary').innerHTML='<b>Summary</b><div class="grid"><div class="sum">Total Purchase<br><b>'+fmt(P)+'</b></div><div class="sum">Total Sales<br><b>'+fmt(S)+'</b></div><div class="sum">Total Expense<br><b>'+fmt(E)+'</b></div><div class="sum">Net Profit<br><b class="'+(profit>=0?'green':'red')+'">'+fmt(profit)+'</b></div></div>';}
+let calTarget=null,calDate=new Date();
+function openCal(target){calTarget=target;let el=document.getElementById('cal-'+target);if(el){el.classList.toggle('hidden');renderCal();}}
+function renderCal(){let el=document.getElementById('cal-'+calTarget);if(!el)return;let y=calDate.getFullYear(),m=calDate.getMonth();let first=new Date(y,m,1).getDay();let days=new Date(y,m+1,0).getDate();let h='<div class="flex"><button onclick="calDate.setMonth(calDate.getMonth()-1);renderCal()">‹ Prev</button><b>'+(m+1)+'-'+y+'</b><button onclick="calDate.setMonth(calDate.getMonth()+1);renderCal()">Next ›</button></div><div class="cal-grid"><div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>';for(let i=0;i<first;i++)h+='<div></div>';for(let d=1;d<=days;d++){let iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');h+='<div onclick="pickDate(\''+iso+'\')">'+d+'</div>';}h+='</div><button class="sec" onclick="pickDate(today())">Today / இன்று</button>';el.innerHTML=h;}
+function pickDate(iso){let inp=document.getElementById(calTarget);if(inp)inp.value=disp(iso);inp.dataset.iso=iso;let cal=document.getElementById('cal-'+calTarget);if(cal)cal.classList.add('hidden');if(calTarget.startsWith('from-')||calTarget.startsWith('to-')){let type=calTarget.split('-')[1];renderLedger(type);} }
+function dateInput(id,val){let iso=val||today();return '<input id="'+id+'" readonly placeholder="DD-MM-YYYY" value="'+disp(iso)+'" data-iso="'+iso+'" onclick="openCal(\''+id+'\')"><button class="sec" onclick="openCal(\''+id+'\')">📅 Calendar</button><div id="cal-'+id+'" class="cal hidden"></div>';}
+function getDate(id){let el=document.getElementById(id);return el? (el.dataset.iso||today()):today();}
+function chip(txt,target){return '<span class="chip" onclick="document.getElementById(\''+target+'\').value=\''+txt+'\'">'+txt+'</span>';}
+function renderLedger(type){
+ let title=type==='purchase'?'PURCHASE LEDGER - கொள்வனவு':type==='sales'?'SALES LEDGER - விற்பனை':'EXPENSE LEDGER - செலவு';
+ let list=DB[type];let from=document.getElementById('from-'+type)?.dataset?.iso||'';let to=document.getElementById('to-'+type)?.dataset?.iso||'';
+ let filtered=list.filter(x=>{if(from&&x.date<from)return false;if(to&&x.date>to)return false;return true;});
+ let total=type==='expense'?filtered.reduce((s,x)=>s+ +x.amount,0):filtered.reduce((s,x)=>s+ +x.total,0);
+ let cash=filtered.filter(x=>x.pay==='Cash').reduce((s,x)=>s+ +(x.total||x.amount),0);let debit=filtered.filter(x=>x.pay==='Debit').reduce((s,x)=>s+ +(x.total||x.amount),0);
+ let rows=filtered.map((x,i)=>{let idx=list.indexOf(x);return '<tr><td>'+disp(x.date)+'</td><td>'+(x.item||x.name||'')+'</td><td>'+(x.unit||'')+'</td><td>'+(x.qty||'')+'</td><td>'+fmt(x.price||x.amount)+'</td><td>'+fmt(x.total||x.amount)+'</td><td>'+(x.pay||'')+'</td><td>'+(x.supplier||x.customer||'')+'</td><td><button onclick="editEntry(\''+type+'\','+idx+')">Edit</button></td><td><button onclick="delEntry(\''+type+'\','+idx+')">Delete</button></td></tr>';}).join('');
+ document.getElementById(type).innerHTML='<div class="card"><button class="sec" onclick="back()">← Back to Dashboard</button><h3>'+title+'</h3><div class="flex"><div class="sum">Total<br><b>'+fmt(total)+'</b></div><div class="sum">Cash<br><b>'+fmt(cash)+'</b></div><div class="sum">Debit<br><b>'+fmt(debit)+'</b></div></div><p>'+(from||to?('Filtered: '+filtered.length+' entries • From '+(from?disp(from):'')+' • To '+(to?disp(to):'')):'Showing all entries: '+filtered.length)+'</p><label>From Date</label>'+dateInput('from-'+type,from)+'<label>To Date</label>'+dateInput('to-'+type,to)+'<button class="sec" onclick="clearFilter(\''+type+'\')">Clear / எல்லாம் காட்டு</button><button onclick="toggleForm(\''+type+'\')">+ New '+(type==='purchase'?'Purchase':type==='sales'?'Sale':'Expense')+'</button><div id="form-'+type+'" class="hidden"></div><div style="margin-top:10px"><table><tr><th>Date</th><th>Item / Expense Name</th><th>Unit</th><th>Qty</th><th>Unit Price Rs.</th><th>Total Rs.</th><th>Cash/Debit</th><th>Supplier / Customer</th><th>Edit</th><th>Delete</th></tr>'+(rows||'<tr><td colspan=10>No entries yet - + New பட்டனை அழுத்தி சேருங்கள்</td></tr>')+'<tr><td colspan=5><b>Totals</b></td><td><b>'+fmt(total)+'</b></td><td colspan=4></td></tr></table></div></div>';
+}
+function clearFilter(type){let f=document.getElementById('from-'+type),t=document.getElementById('to-'+type);if(f){f.value='';f.dataset.iso='';}if(t){t.value='';t.dataset.iso='';}renderLedger(type);}
+function toggleForm(type){let el=document.getElementById('form-'+type);el.classList.toggle('hidden');if(!el.classList.contains('hidden'))buildForm(type);}
+function buildForm(type,editIdx){
+ let x=editIdx!=null?DB[type][editIdx]:{date:today(),item:'',unit:'Ltr',price:'',qty:'',pay:'Cash',supplier:''};
+ let id='form-'+type;
+ let chips=type==='expense'?chip('Transport','f-name')+chip('Packing','f-name')+chip('Coolie','f-name')+chip('Shop Rent','f-name')+chip('Electricity','f-name'):chip('Coconut Oil','f-name')+chip('Sesame Oil','f-name')+chip('Groundnut Oil','f-name')+chip('Sunflower Oil','f-name')+chip('10W-40','f-name')+chip('5W-30','f-name')+chip('15W-40','f-name');
+ document.getElementById(id).innerHTML='<label>Date</label>'+dateInput('f-date',x.date)+'<label>'+(type==='expense'?'Expense Name':'Item Name')+' - Type பண்ணலாம்</label><input id="f-name" value="'+(x.item||x.name||'')+'" placeholder="Type pannunga"><div>'+chips+'</div><label>Unit</label><select id="f-unit"><option '+(x.unit==='Ltr'?'selected':'')+'>Ltr</option><option '+(x.unit==='Kg'?'selected':'')+'>Kg</option></select><label>Unit Price Rs.</label><input id="f-price" type="number" value="'+(x.price||'')+'" placeholder="Rs."><label>அளவு / Qty</label><input id="f-qty" type="number" value="'+(x.qty||'')+'"><label>Payment</label><select id="f-pay"><option '+(x.pay==='Cash'?'selected':'')+'>Cash</option><option '+(x.pay==='Debit'?'selected':'')+'>Debit</option></select><label>'+(type==='purchase'?'Supplier Name / சப்ளையர் பெயர்':type==='sales'?'Customer Name':'Note')+'</label><input id="f-sup" value="'+(x.supplier||x.customer||'')+'" placeholder="Type pannunga"><button onclick="saveEntry(\''+type+'\','+(editIdx!=null?editIdx:-1)+')">Save</button>';
+}
+function saveEntry(type,idx){let item=document.getElementById('f-name').value;let price=+document.getElementById('f-price').value||0;let qty=+document.getElementById('f-qty').value||0;let obj={date:getDate('f-date'),item:item,name:item,unit:document.getElementById('f-unit').value,price:price,qty:qty,total:price*qty,amount:price*qty,pay:document.getElementById('f-pay').value,supplier:document.getElementById('f-sup').value,customer:document.getElementById('f-sup').value};if(idx>=0)DB[type][idx]=obj;else DB[type].push(obj);save();renderLedger(type);alert('Saved!');}
+function editEntry(type,idx){let el=document.getElementById('form-'+type);el.classList.remove('hidden');buildForm(type,idx);}
+function delEntry(type,idx){if(confirm('Delete?')){DB[type].splice(idx,1);save();renderLedger(type);}}
+function renderReport(){let P=DB.purchase.reduce((s,x)=>s+ +x.total,0),S=DB.sales.reduce((s,x)=>s+ +x.total,0),E=DB.expense.reduce((s,x)=>s+ +x.amount,0);document.getElementById('report').innerHTML='<div class="card"><button class="sec" onclick="back()">← Back</button><h3>REPORT - இலாப நட்டம்</h3><p>Total Purchase: '+fmt(P)+'</p><p>Total Sales: '+fmt(S)+'</p><p>Total Expense: '+fmt(E)+'</p><h3>Net Profit: <span class="'+((S-P-E)>=0?'green':'red')+'">'+fmt(S-P-E)+'</span></h3><button onclick="downloadCSV()">Download CSV</button></div>';}
+function downloadCSV(){let rows=[['Type','Date','Item','Qty','Unit','Price','Total','Cash/Debit','Supplier/Customer']];DB.purchase.forEach(x=>rows.push(['Purchase',x.date,x.item,x.qty,x.unit,x.price,x.total,x.pay,x.supplier]));DB.sales.forEach(x=>rows.push(['Sales',x.date,x.item,x.qty,x.unit,x.price,x.total,x.pay,x.customer]));DB.expense.forEach(x=>rows.push(['Expense',x.date,x.name,x.qty,x.unit,x.amount,x.amount,x.pay,'']));let csv=rows.map(r=>r.join(',')).join('\n');let a=document.createElement('a');a.href='data:text/csv,'+encodeURIComponent(csv);a.download='oil-ledger.csv';a.click();}
+function renderSupplier(){let map={};DB.purchase.forEach(x=>{let s=x.supplier||'Unknown Supplier';if(!map[s])map[s]={pur:0,cash:0,debit:0};map[s].pur+= +x.total;if(x.pay==='Cash')map[s].cash+= +x.total;else map[s].debit+= +x.total;});let rows=Object.keys(map).map(s=>{let m=map[s];let opening=+DB.opening[s]||0;let paid=DB.pay.filter(p=>p.supplier===s).reduce((a,b)=>a+ +b.amount,0);let bal=opening+m.debit-paid;return '<tr><td>'+s+'</td><td>'+fmt(opening)+'</td><td>'+fmt(m.pur)+'</td><td>'+fmt(m.cash)+'</td><td>'+fmt(m.debit)+'</td><td>'+fmt(paid)+'</td><td class="'+(bal>0?'red':'green')+'"><b>'+fmt(bal)+'</b></td><td><button onclick="paySupplier(\''+s+'\')">Pay</button><button onclick="setOpening(\''+s+'\')">Opening</button></td></tr>';}).join('');document.getElementById('supplier').innerHTML='<div class="card"><button class="sec" onclick="back()">← Back</button><h3>SUPPLIER LEDGER - சப்ளையர் கணக்கு</h3><p>Balance = Opening + Debit Purchase - Total Paid</p><table><tr><th>Supplier</th><th>Opening Rs.</th><th>Total Purchase Rs.</th><th>Cash Rs.</th><th>Debit Rs.</th><th>Total Paid Rs.</th><th>Balance Due Rs.</th><th>Action</th></tr>'+(rows||'<tr><td colspan=8>No supplier yet</td></tr>')+'</table><div id="sup-form"></div></div>';}
+function paySupplier(s){document.getElementById('sup-form').innerHTML='<h4>Pay - பணம் கொடு</h4><label>Date</label>'+dateInput('pay-date',today())+'<label>Supplier</label><input id="pay-sup" value="'+s+'"><label>Pay Amount Rs.</label><input id="pay-amt" type="number" placeholder="Rs."><label>Payment</label><select id="pay-type"><option>Cash</option><option>Bank</option><option>Cheque</option></select><label>Note</label><input id="pay-note"><button onclick="savePay()">Save Pay</button>';}
+function setOpening(s){document.getElementById('sup-form').innerHTML='<h4>Opening Balance</h4><label>Supplier</label><input id="op-sup" value="'+s+'"><label>Opening Balance Rs.</label><input id="op-amt" type="number" value="'+(DB.opening[s]||0)+'"><button onclick="saveOpening()">Save Opening</button>';}
+function savePay(){DB.pay.push({date:getDate('pay-date'),supplier:document.getElementById('pay-sup').value,amount:+document.getElementById('pay-amt').value||0,type:document.getElementById('pay-type').value,note:document.getElementById('pay-note').value});save();renderSupplier();alert('Pay Saved - Balance குறைந்துவிட்டது');}
+function saveOpening(){let s=document.getElementById('op-sup').value;DB.opening[s]=+document.getElementById('op-amt').value||0;save();renderSupplier();alert('Opening Saved');}
+function renderPay(){let rows=DB.pay.map((x,i)=>'<tr><td>'+disp(x.date)+'</td><td>'+x.supplier+'</td><td>'+fmt(x.amount)+'</td><td>'+x.type+'</td><td>'+x.note+'</td><td><button onclick="DB.pay.splice('+i+',1);save();renderPay()">Delete</button></td></tr>').join('');document.getElementById('paylist').innerHTML='<div class="card"><button class="sec" onclick="back()">← Back</button><h3>SUPPLIER PAY LIST</h3><table><tr><th>Date</th><th>Supplier</th><th>Pay Rs.</th><th>Type</th><th>Note</th><th>Delete</th></tr>'+(rows||'<tr><td colspan=6>No pay yet</td></tr>')+'</table></div>';}
+renderSummary();
+</script></body></html>
