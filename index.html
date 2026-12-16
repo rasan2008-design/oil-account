@@ -14,12 +14,12 @@ table{width:100%;border-collapse:collapse;font-size:13px;display:block;overflow-
 .hidden{display:none}.flex{display:flex;gap:8px}.flex>*{flex:1}.sum{background:#e6f7e6;padding:10px;border-radius:10px;text-align:center}.red{color:#c00}.green{color:#0a7a00}
 .cal{background:#fff;border:1px solid #ccc;border-radius:12px;padding:10px;margin-top:6px}.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal-grid div{padding:9px;border-radius:8px;cursor:pointer}.cal-grid div.sel{background:#8a4a00;color:#fff}
 .small{font-size:12px;color:#666}
-/*COMPACT-FIX*/ body{max-width:680px!important;margin:0 auto!important;font-size:13px!important} header{padding:6px!important;font-size:13px} .hero img{height:110px!important} .card{padding:8px!important;margin:6px!important;border-radius:10px} button{padding:7px 8px!important;font-size:13px!important} input,select{padding:7px!important;font-size:13px!important} table{font-size:11px!important} th,td{padding:4px!important} .menu button{height:56px!important;font-size:13px!important} h3{font-size:15px;margin:6px 0} label{font-size:12px} .chip{padding:4px 8px!important;font-size:12px} .cal-grid div{padding:6px!important} </style></head><body>
+</style></head><body>
 <header><b>Engine Oil வியாபார கணக்கு</b><div class="small">கொள்வனவு - விற்பனை - செலவு - இலாப நட்டம் | Rs. / LKR</div></header>
 
 <div id="home">
 <div class="hero"><img src="engine-oil.jpg"><div class="t"><b>Engine Oil வியாபார கணக்கு</b><br>Login பண்ணி உள்ளே செல்லுங்கள்</div></div>
-<div class="card"><h3>Login</h3><label>Username</label><input id="u" placeholder="rasan"><label>Password</label><input id="p" type="password" placeholder="100260"><div id="err" class="red"></div><button onclick="login()">LOGIN / உள்ளே செல்க →</button><div class="small">Username: rasan | Password: 100260</div></div>
+<div class="card"><h3>Login</h3><label>Username</label><input id="u" placeholder="rasan"><label>Password</label><input id="p" type="password" placeholder="100260"><div id="err" class="red"></div><button type="submit" onclick="login();return false;">LOGIN / உள்ளே செல்க →</button><div class="small"></div></div>
 </div>
 
 <div id="dash" class="hidden">
@@ -41,7 +41,7 @@ function save(){localStorage.setItem('oilDB',JSON.stringify(DB));renderSummary()
 function fmt(n){return 'Rs. '+Number(n||0).toLocaleString('en-LK',{minimumFractionDigits:2});}
 function today(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function disp(iso){if(!iso)return '';let a=iso.split('-');return a[2]+'-'+a[1]+'-'+a[0];}
-function login(){if(document.getElementById('u').value.trim()==='rasan' && document.getElementById('p').value==='100260'){document.getElementById('home').classList.add('hidden');document.getElementById('dash').classList.remove('hidden');renderSummary();}else{document.getElementById('err').innerText='Wrong Username / Password - தவறான Username / Password';}}
+function login(){if(document.getElementById('u').value.trim()==='rasan' && document.getElementById('p').value==='100260'){document.getElementById('home').classList.add('hidden');document.getElementById('dash').classList.remove('hidden');renderSummary();}else{document.getElementById('err').innerText='Wrong Username / Password';}}
 function logout(){document.getElementById('dash').classList.add('hidden');document.getElementById('home').classList.remove('hidden');hideAll();}
 function hideAll(){['purchase','sales','expense','report','supplier','paylist'].forEach(id=>document.getElementById(id).classList.add('hidden'));}
 function show(id){hideAll();document.getElementById(id).classList.remove('hidden');if(id==='purchase')renderLedger('purchase');if(id==='sales')renderLedger('sales');if(id==='expense')renderLedger('expense');if(id==='report')renderReport();if(id==='supplier')renderSupplier();if(id==='paylist')renderPay();}
