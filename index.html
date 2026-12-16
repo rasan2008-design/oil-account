@@ -14,17 +14,12 @@ table{width:100%;border-collapse:collapse;font-size:13px;display:block;overflow-
 .hidden{display:none}.flex{display:flex;gap:8px}.flex>*{flex:1}.sum{background:#e6f7e6;padding:10px;border-radius:10px;text-align:center}.red{color:#c00}.green{color:#0a7a00}
 .cal{background:#fff;border:1px solid #ccc;border-radius:12px;padding:10px;margin-top:6px}.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal-grid div{padding:9px;border-radius:8px;cursor:pointer}.cal-grid div.sel{background:#8a4a00;color:#fff}
 .small{font-size:12px;color:#666}
-</style>
-<style id="center-small">
-html{background:#222 !important}
-/*COMPACT-FIX*/ body{max-width:680px!important;margin:0 auto!important;font-size:13px!important} header{padding:6px!important;font-size:13px} .hero img{height:110px!important} .card{padding:8px!important;margin:6px!important;border-radius:10px} button{padding:7px 8px!important;font-size:13px!important} input,select{padding:7px!important;font-size:13px!important} table{font-size:11px!important} th,td{padding:4px!important} .menu button{height:56px!important;font-size:13px!important} h3{font-size:15px;margin:6px 0} label{font-size:12px} .chip{padding:4px 8px!important;font-size:12px} .cal-grid div{padding:6px!important} </style></head><body>
+</style></head><body>
 <header><b>Engine Oil வியாபார கணக்கு</b><div class="small">கொள்வனவு - விற்பனை - செலவு - இலாப நட்டம் | Rs. / LKR</div></header>
-</head><body>
-
 
 <div id="home">
 <div class="hero"><img src="engine-oil.jpg"><div class="t"><b>Engine Oil வியாபார கணக்கு</b><br>Login பண்ணி உள்ளே செல்லுங்கள்</div></div>
-<div class="card"><h3>Login</h3><label>Username</label><input id="u" placeholder="Username"><label>Password</label><input id="p" type="password" placeholder="Password"><div id="err" class="red"></div><button type="submit" onclick="login();return false;">LOGIN / உள்ளே செல்க →</button><div class="small"></div></div>
+<div class="card"><h3>Login</h3><label>Username</label><input id="u" placeholder="rasan"><label>Password</label><input id="p" type="password" placeholder="100260"><div id="err" class="red"></div><button onclick="login()">LOGIN / உள்ளே செல்க →</button><div class="small">Username: rasan | Password: 100260</div></div>
 </div>
 
 <div id="dash" class="hidden">
@@ -46,7 +41,7 @@ function save(){localStorage.setItem('oilDB',JSON.stringify(DB));renderSummary()
 function fmt(n){return 'Rs. '+Number(n||0).toLocaleString('en-LK',{minimumFractionDigits:2});}
 function today(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function disp(iso){if(!iso)return '';let a=iso.split('-');return a[2]+'-'+a[1]+'-'+a[0];}
-function login(){if(document.getElementById('u').value.trim()==='rasan' && document.getElementById('p').value==='100260'){document.getElementById('home').classList.add('hidden');document.getElementById('dash').classList.remove('hidden');renderSummary();}else{document.getElementById('err').innerText='Wrong Username / Password';}}
+function login(){if(document.getElementById('u').value.trim()==='rasan' && document.getElementById('p').value==='100260'){document.getElementById('home').classList.add('hidden');document.getElementById('dash').classList.remove('hidden');renderSummary();}else{document.getElementById('err').innerText='Wrong Username / Password - தவறான Username / Password';}}
 function logout(){document.getElementById('dash').classList.add('hidden');document.getElementById('home').classList.remove('hidden');hideAll();}
 function hideAll(){['purchase','sales','expense','report','supplier','paylist'].forEach(id=>document.getElementById(id).classList.add('hidden'));}
 function show(id){hideAll();document.getElementById(id).classList.remove('hidden');if(id==='purchase')renderLedger('purchase');if(id==='sales')renderLedger('sales');if(id==='expense')renderLedger('expense');if(id==='report')renderReport();if(id==='supplier')renderSupplier();if(id==='paylist')renderPay();}
@@ -73,7 +68,7 @@ function toggleForm(type){let el=document.getElementById('form-'+type);el.classL
 function buildForm(type,editIdx){
  let x=editIdx!=null?DB[type][editIdx]:{date:today(),item:'',unit:'Ltr',price:'',qty:'',pay:'Cash',supplier:''};
  let id='form-'+type;
- let chips=type==='expense'?chip('Transport','f-name')+chip('Packing','f-name')+chip('Coolie','f-name')+chip('Shop Rent','f-name')+chip('Electricity','f-name'):chip('Coconut Oil','f-name')+chip('Sesame Oil','f-name')+chip('Groundnut Oil','f-name')+chip('Sunflower Oil','f-name')+chip('10W-40','f-name')+chip('5W-30','f-name')+chip('15W-40','f-name');
+ let chips=type==='expense'?chip('Transport','f-name')+chip('Packing','f-name')+chip('Coolie','f-name')+chip('Shop Rent','f-name')+chip('Electricity','f-name'):chip('SAE 40 Loose Oil','f-name')+chip('2T Loose Oil','f-name')+chip('20W40 Can Oil','f-name');
  document.getElementById(id).innerHTML='<label>Date</label>'+dateInput('f-date',x.date)+'<label>'+(type==='expense'?'Expense Name':'Item Name')+' - Type பண்ணலாம்</label><input id="f-name" value="'+(x.item||x.name||'')+'" placeholder="Type pannunga"><div>'+chips+'</div><label>Unit</label><select id="f-unit"><option '+(x.unit==='Ltr'?'selected':'')+'>Ltr</option><option '+(x.unit==='Kg'?'selected':'')+'>Kg</option></select><label>Unit Price Rs.</label><input id="f-price" type="number" value="'+(x.price||'')+'" placeholder="Rs."><label>அளவு / Qty</label><input id="f-qty" type="number" value="'+(x.qty||'')+'"><label>Payment</label><select id="f-pay"><option '+(x.pay==='Cash'?'selected':'')+'>Cash</option><option '+(x.pay==='Debit'?'selected':'')+'>Debit</option></select><label>'+(type==='purchase'?'Supplier Name / சப்ளையர் பெயர்':type==='sales'?'Customer Name':'Note')+'</label><input id="f-sup" value="'+(x.supplier||x.customer||'')+'" placeholder="Type pannunga"><button onclick="saveEntry(\''+type+'\','+(editIdx!=null?editIdx:-1)+')">Save</button>';
 }
 function saveEntry(type,idx){let item=document.getElementById('f-name').value;let price=+document.getElementById('f-price').value||0;let qty=+document.getElementById('f-qty').value||0;let obj={date:getDate('f-date'),item:item,name:item,unit:document.getElementById('f-unit').value,price:price,qty:qty,total:price*qty,amount:price*qty,pay:document.getElementById('f-pay').value,supplier:document.getElementById('f-sup').value,customer:document.getElementById('f-sup').value};if(idx>=0)DB[type][idx]=obj;else DB[type].push(obj);save();renderLedger(type);alert('Saved!');}
